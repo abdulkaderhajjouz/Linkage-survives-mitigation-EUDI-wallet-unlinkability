@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Author: Abdulkader Hajjouz
+# Authors: Abdulkader Hajjouz, Manar Hajjouz, Elena Avksentieva
 # Generates and verifies every model variant (U0-U8, D0-D3) and writes
 # ../results/tamarin_results.csv. Requires tamarin-prover >= 1.8 and Maude.
 #   bash run_all.sh                 # default 30-minute timeout per variant

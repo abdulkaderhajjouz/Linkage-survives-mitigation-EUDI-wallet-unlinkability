@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates the Tamarin theories of the paper into ./models.
 
-Author: Abdulkader Hajjouz
+Authors: Abdulkader Hajjouz, Manar Hajjouz, Elena Avksentieva
 
 Two models, composed (Section 4 of the paper):
 
@@ -30,7 +30,7 @@ that, if it can, unlinkability fails regardless of batch hygiene.
 """
 import os
 
-__author__ = "Abdulkader Hajjouz"
+__author__ = "Abdulkader Hajjouz, Manar Hajjouz, Elena Avksentieva"
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
 os.makedirs(OUT, exist_ok=True)
