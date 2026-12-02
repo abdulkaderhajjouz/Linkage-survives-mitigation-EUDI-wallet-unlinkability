@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates conceptual diagrams (fig_arch.png and fig_schedule.png) at 300 dpi.
 
-Author: Abdulkader Hajjouz
+Authors: Abdulkader Hajjouz, Manar Hajjouz, Elena Avksentieva
 """
 import os
 import matplotlib
@@ -9,8 +9,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
-__author__ = "Abdulkader Hajjouz"
-PNG_META = {"Author": "Abdulkader Hajjouz"}
+__author__ = "Abdulkader Hajjouz, Manar Hajjouz, Elena Avksentieva"
+PNG_META = {"Author": "Abdulkader Hajjouz, Manar Hajjouz, Elena Avksentieva"}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIG = os.path.join(HERE, "..", "figs")

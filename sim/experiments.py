@@ -4,7 +4,7 @@ Quantitative experiments for:
   "Linkage Survives Mitigation: A Formal and Quantitative Analysis of
    Unlinkability in the EU Digital Identity Wallet Presentation Stack"
 
-Author: Abdulkader Hajjouz
+Authors: Abdulkader Hajjouz, Manar Hajjouz, Elena Avksentieva
 
 All experiments are deterministic (fixed seeds) and write CSV + PNG files to
 ../results and ../figs. Run:  python3 experiments.py
@@ -21,8 +21,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-__author__ = "Abdulkader Hajjouz"
-PNG_META = {"Author": "Abdulkader Hajjouz"}
+__author__ = "Abdulkader Hajjouz, Manar Hajjouz, Elena Avksentieva"
+PNG_META = {"Author": "Abdulkader Hajjouz, Manar Hajjouz, Elena Avksentieva"}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "results"); os.makedirs(RES, exist_ok=True)
