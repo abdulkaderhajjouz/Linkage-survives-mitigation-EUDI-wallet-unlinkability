@@ -1,0 +1,44 @@
+variant,lemma,result,steps,seconds
+U0_hygiene,[right] executable,verified,7,885.9
+U0_hygiene,[left] executable,verified,7,885.9
+U0_hygiene,Observational_equivalence,verified,19201,885.9
+U1_reuse,[right] executable,verified,7,17.9
+U1_reuse,[left] executable,verified,7,17.9
+U1_reuse,Observational_equivalence,falsified,15,17.9
+U2_ts_batch,[right] executable,verified,7,19.2
+U2_ts_batch,[left] executable,verified,7,19.2
+U2_ts_batch,Observational_equivalence,falsified,15,19.2
+U3_idx_contig,[right] executable,verified,7,54.6
+U3_idx_contig,[left] executable,verified,7,54.6
+U3_idx_contig,Observational_equivalence,falsified,12,54.6
+U4_corevoke,[right] executable,verified,7,46.3
+U4_corevoke,[left] executable,verified,7,46.3
+U4_corevoke,Observational_equivalence,falsified,10,46.3
+U5_decoy_batch,[right] executable,verified,7,18.6
+U5_decoy_batch,[left] executable,verified,7,18.6
+U5_decoy_batch,Observational_equivalence,falsified,15,18.6
+U6_signer_batch,[right] executable,verified,7,11.1
+U6_signer_batch,[left] executable,verified,7,11.1
+U6_signer_batch,Observational_equivalence,falsified,14,11.1
+U7_overask,[right] executable,verified,9,117.7
+U7_overask,[left] executable,verified,9,117.7
+U7_overask,Observational_equivalence,falsified,13,117.7
+U8_issuer_log,[right] executable,verified,7,152.1
+U8_issuer_log,[left] executable,verified,7,152.1
+U8_issuer_log,Observational_equivalence,falsified,11,152.1
+D0_bound,executable,verified,12,0.8
+D0_bound,bank_executable,verified,11,0.8
+D0_bound,minimal_disclosure,verified,18,0.8
+D0_bound,name_secrecy,verified,11,0.8
+D1_unbound,executable,verified,12,1.2
+D1_unbound,bank_executable,verified,11,1.2
+D1_unbound,minimal_disclosure,falsified,10,1.2
+D1_unbound,name_secrecy,falsified,10,1.2
+D2_nocheck,executable,verified,11,1.1
+D2_nocheck,bank_executable,verified,10,1.1
+D2_nocheck,minimal_disclosure,falsified,9,1.1
+D2_nocheck,name_secrecy,falsified,8,1.1
+D3_name_collision,executable,verified,12,1.33
+D3_name_collision,bank_executable,verified,11,1.33
+D3_name_collision,minimal_disclosure,verified,18,1.33
+D3_name_collision,name_secrecy,falsified,10,1.33
