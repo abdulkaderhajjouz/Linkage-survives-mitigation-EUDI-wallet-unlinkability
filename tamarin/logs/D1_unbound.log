@@ -1,0 +1,573 @@
+maude tool: 'maude'
+ checking version: 3.5. OK.
+ checking installation: OK.
+[Theory EUDI_D1_unbound] Theory loaded
+[Theory EUDI_D1_unbound] Theory translated
+[Theory EUDI_D1_unbound] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory EUDI_D1_unbound begin
+
+// Function signature and definition of the equational theory E
+
+functions: adec/2, aenc/2, fst/1, pair/2, pk/1, sign/2, snd/1, true/0,
+           verify/3
+equations:
+    adec(aenc(x.1, pk(x.2)), x.2) = x.1,
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2,
+    verify(sign(x.1, x.2), x.1, pk(x.2)) = true
+
+
+
+
+
+
+
+
+
+rule (modulo E) Registrar_Setup:
+   [ Fr( ~skReg ) ]
+  --[ OnlyOnce( 'registrar' ) ]->
+   [ !RegSK( ~skReg ), Out( pk(~skReg) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) AccessCA_Setup:
+   [ Fr( ~skCA ) ]
+  --[ OnlyOnce( 'ca' ) ]->
+   [ !CASK( ~skCA ), Out( pk(~skCA) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Trust_Anchors:
+   [ !CASK( c ), !RegSK( r ) ]
+  --[ OnlyOnce( 'trust' ) ]->
+   [ !Trust( pk(c), pk(r) ) ]
+
+  /* has exactly the trivial AC variant */
+
+restriction only_once:
+  "∀ x #i #j. ((OnlyOnce( x ) @ #i) ∧ (OnlyOnce( x ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+restriction Equality:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+restriction unique_names:
+  "∀ rp #i. (Colluding( rp ) @ #i) ⇒ (¬(rp = 'bank'))"
+  // safety formula
+
+rule (modulo E) Register_Colluding_RP:
+   [ !CASK( skCA ), !RegSK( skReg ), Fr( ~skRP ) ]
+  --[ Entitled( $rp, 'age_over_18' ), Colluding( $rp ) ]->
+   [
+   Out( <$rp, pk(~skRP), sign(<$rp, pk(~skRP)>, skCA)> ),
+   Out( <$rp, 'age_over_18', sign(<$rp, 'age_over_18'>, skReg)> ),
+   Out( ~skRP )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Register_Bank:
+   [ !CASK( skCA ), !RegSK( skReg ), Fr( ~skB ), Fr( ~ekB ) ]
+  --[ Entitled( 'bank', 'family_name' ), OnlyOnce( 'bank' ) ]->
+   [
+   !Bank( ~skB, ~ekB ),
+   Out( <'bank', pk(~skB), sign(<'bank', pk(~skB)>, skCA)> ),
+   Out( <'bank', 'family_name', sign(<'bank', 'family_name'>, skReg)> ),
+   Out( pk(~ekB) )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Bank_Request:
+   [ !Bank( skB, ekB ), Fr( ~n ) ]
+  --[ BankRequest( ~n ) ]->
+   [
+   Out( <<'bank', 'family_name', ~n, pk(ekB)>, 
+         sign(<'bank', 'family_name', ~n, pk(ekB)>, skB)>
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Holder_Init:
+   [ Fr( ~name ) ] --[ NameIssued( ~name ) ]-> [ !HolderName( ~name ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Wallet_Respond_Age:
+   [
+   !HolderName( name ), !Trust( pkCA, pkReg ),
+   In( <<rp, 'age_over_18', n, pkE>, sReq, <rp, pkRP, sAcc>, rpX, 
+        'age_over_18', sReg>
+   )
+   ]
+  --[
+  Disclosed( rp, 'age_over_18' ),
+  Eq( verify(sAcc, <rp, pkRP>, pkCA), true ),
+  Eq( verify(sReq, <rp, 'age_over_18', n, pkE>, pkRP), true ),
+  Eq( verify(sReg, <rpX, 'age_over_18'>, pkReg), true )
+  ]->
+   [ Out( aenc(<'age_over_18', 'true', n>, pkE) ) ]
+
+  /*
+  rule (modulo AC) Wallet_Respond_Age:
+     [
+     !HolderName( name ), !Trust( pkCA, pkReg ),
+     In( <<rp, 'age_over_18', n, pkE>, sReq, <rp, pkRP, sAcc>, rpX, 
+          'age_over_18', sReg>
+     )
+     ]
+    --[
+    Disclosed( rp, 'age_over_18' ), Eq( z, true ), Eq( z.1, true ),
+    Eq( z.2, true )
+    ]->
+     [ Out( aenc(<'age_over_18', 'true', n>, pkE) ) ]
+    variants (modulo AC)
+    1. n     = n.28
+       pkCA  = pkCA.30
+       pkE   = pkE.31
+       pkRP  = pkRP.32
+       pkReg = pkReg.33
+       rp    = rp.34
+       rpX   = rpX.35
+       sAcc  = sAcc.36
+       sReg  = sReg.37
+       sReq  = sReq.38
+       z     = verify(sAcc.36, <rp.34, pkRP.32>, pkCA.30)
+       z.1   = verify(sReq.38, <rp.34, 'age_over_18', n.28, pkE.31>, pkRP.32)
+       z.2   = verify(sReg.37, <rpX.35, 'age_over_18'>, pkReg.33)
+    
+    2. n     = n.34
+       pkCA  = pkCA.36
+       pkE   = pkE.37
+       pkRP  = pkRP.38
+       pkReg = pk(x.66)
+       rp    = rp.40
+       rpX   = rpX.41
+       sAcc  = sAcc.42
+       sReg  = sign(<rpX.41, 'age_over_18'>, x.66)
+       sReq  = sReq.44
+       z     = verify(sAcc.42, <rp.40, pkRP.38>, pkCA.36)
+       z.1   = verify(sReq.44, <rp.40, 'age_over_18', n.34, pkE.37>, pkRP.38)
+       z.2   = true
+    
+    3. n     = n.34
+       pkCA  = pk(x.66)
+       pkE   = pkE.37
+       pkRP  = pkRP.38
+       pkReg = pkReg.39
+       rp    = rp.40
+       rpX   = rpX.41
+       sAcc  = sign(<rp.40, pkRP.38>, x.66)
+       sReg  = sReg.43
+       sReq  = sReq.44
+       z     = true
+       z.1   = verify(sReq.44, <rp.40, 'age_over_18', n.34, pkE.37>, pkRP.38)
+       z.2   = verify(sReg.43, <rpX.41, 'age_over_18'>, pkReg.39)
+    
+    4. n     = n.37
+       pkCA  = pk(x.69)
+       pkE   = pkE.40
+       pkRP  = pkRP.41
+       pkReg = pk(x.72)
+       rp    = rp.43
+       rpX   = rpX.44
+       sAcc  = sign(<rp.43, pkRP.41>, x.69)
+       sReg  = sign(<rpX.44, 'age_over_18'>, x.72)
+       sReq  = sReq.47
+       z     = true
+       z.1   = verify(sReq.47, <rp.43, 'age_over_18', n.37, pkE.40>, pkRP.41)
+       z.2   = true
+    
+    5. n     = n.38
+       pkCA  = pkCA.40
+       pkE   = pkE.41
+       pkRP  = pk(x.74)
+       pkReg = pkReg.43
+       rp    = rp.44
+       rpX   = rpX.45
+       sAcc  = sAcc.46
+       sReg  = sReg.47
+       sReq  = sign(<rp.44, 'age_over_18', n.38, pkE.41>, x.74)
+       z     = verify(sAcc.46, <rp.44, pk(x.74)>, pkCA.40)
+       z.1   = true
+       z.2   = verify(sReg.47, <rpX.45, 'age_over_18'>, pkReg.43)
+    
+    6. n     = n.38
+       pkCA  = pk(x.72)
+       pkE   = pkE.41
+       pkRP  = pk(x.74)
+       pkReg = pkReg.43
+       rp    = rp.44
+       rpX   = rpX.45
+       sAcc  = sign(<rp.44, pk(x.74)>, x.72)
+       sReg  = sReg.47
+       sReq  = sign(<rp.44, 'age_over_18', n.38, pkE.41>, x.74)
+       z     = true
+       z.1   = true
+       z.2   = verify(sReg.47, <rpX.45, 'age_over_18'>, pkReg.43)
+    
+    7. n     = n.39
+       pkCA  = pkCA.41
+       pkE   = pkE.42
+       pkRP  = pk(x.75)
+       pkReg = pk(x.76)
+       rp    = rp.45
+       rpX   = rpX.46
+       sAcc  = sAcc.47
+       sReg  = sign(<rpX.46, 'age_over_18'>, x.76)
+       sReq  = sign(<rp.45, 'age_over_18', n.39, pkE.42>, x.75)
+       z     = verify(sAcc.47, <rp.45, pk(x.75)>, pkCA.41)
+       z.1   = true
+       z.2   = true
+    
+    8. n     = n.39
+       pkCA  = pk(x.73)
+       pkE   = pkE.42
+       pkRP  = pk(x.75)
+       pkReg = pk(x.76)
+       rp    = rp.45
+       rpX   = rpX.46
+       sAcc  = sign(<rp.45, pk(x.75)>, x.73)
+       sReg  = sign(<rpX.46, 'age_over_18'>, x.76)
+       sReq  = sign(<rp.45, 'age_over_18', n.39, pkE.42>, x.75)
+       z     = true
+       z.1   = true
+       z.2   = true
+  */
+
+rule (modulo E) Wallet_Respond_Name:
+   [
+   !HolderName( name ), !Trust( pkCA, pkReg ),
+   In( <<rp, 'family_name', n, pkE>, sReq, <rp, pkRP, sAcc>, rpX, 
+        'family_name', sReg>
+   )
+   ]
+  --[
+  Disclosed( rp, 'family_name' ),
+  Eq( verify(sAcc, <rp, pkRP>, pkCA), true ),
+  Eq( verify(sReq, <rp, 'family_name', n, pkE>, pkRP), true ),
+  Eq( verify(sReg, <rpX, 'family_name'>, pkReg), true )
+  ]->
+   [ Out( aenc(<'family_name', name, n>, pkE) ) ]
+
+  /*
+  rule (modulo AC) Wallet_Respond_Name:
+     [
+     !HolderName( name ), !Trust( pkCA, pkReg ),
+     In( <<rp, 'family_name', n, pkE>, sReq, <rp, pkRP, sAcc>, rpX, 
+          'family_name', sReg>
+     )
+     ]
+    --[
+    Disclosed( rp, 'family_name' ), Eq( z, true ), Eq( z.1, true ),
+    Eq( z.2, true )
+    ]->
+     [ Out( aenc(<'family_name', name, n>, pkE) ) ]
+    variants (modulo AC)
+    1. n     = n.17
+       pkCA  = pkCA.19
+       pkE   = pkE.20
+       pkRP  = pkRP.21
+       pkReg = pkReg.22
+       rp    = rp.23
+       rpX   = rpX.24
+       sAcc  = sAcc.25
+       sReg  = sReg.26
+       sReq  = sReq.27
+       z     = verify(sAcc.25, <rp.23, pkRP.21>, pkCA.19)
+       z.1   = verify(sReq.27, <rp.23, 'family_name', n.17, pkE.20>, pkRP.21)
+       z.2   = verify(sReg.26, <rpX.24, 'family_name'>, pkReg.22)
+    
+    2. n     = n.20
+       pkCA  = pkCA.22
+       pkE   = pkE.23
+       pkRP  = pkRP.24
+       pkReg = pk(x.35)
+       rp    = rp.26
+       rpX   = rpX.27
+       sAcc  = sAcc.28
+       sReg  = sign(<rpX.27, 'family_name'>, x.35)
+       sReq  = sReq.30
+       z     = verify(sAcc.28, <rp.26, pkRP.24>, pkCA.22)
+       z.1   = verify(sReq.30, <rp.26, 'family_name', n.20, pkE.23>, pkRP.24)
+       z.2   = true
+    
+    3. n     = n.22
+       pkCA  = pk(x.37)
+       pkE   = pkE.25
+       pkRP  = pkRP.26
+       pkReg = pkReg.27
+       rp    = rp.28
+       rpX   = rpX.29
+       sAcc  = sign(<rp.28, pkRP.26>, x.37)
+       sReg  = sReg.31
+       sReq  = sReq.32
+       z     = true
+       z.1   = verify(sReq.32, <rp.28, 'family_name', n.22, pkE.25>, pkRP.26)
+       z.2   = verify(sReg.31, <rpX.29, 'family_name'>, pkReg.27)
+    
+    4. n     = n.23
+       pkCA  = pk(x.38)
+       pkE   = pkE.26
+       pkRP  = pkRP.27
+       pkReg = pk(x.41)
+       rp    = rp.29
+       rpX   = rpX.30
+       sAcc  = sign(<rp.29, pkRP.27>, x.38)
+       sReg  = sign(<rpX.30, 'family_name'>, x.41)
+       sReq  = sReq.33
+       z     = true
+       z.1   = verify(sReq.33, <rp.29, 'family_name', n.23, pkE.26>, pkRP.27)
+       z.2   = true
+    
+    5. n     = n.24
+       pkCA  = pkCA.26
+       pkE   = pkE.27
+       pkRP  = pk(x.43)
+       pkReg = pkReg.29
+       rp    = rp.30
+       rpX   = rpX.31
+       sAcc  = sAcc.32
+       sReg  = sReg.33
+       sReq  = sign(<rp.30, 'family_name', n.24, pkE.27>, x.43)
+       z     = verify(sAcc.32, <rp.30, pk(x.43)>, pkCA.26)
+       z.1   = true
+       z.2   = verify(sReg.33, <rpX.31, 'family_name'>, pkReg.29)
+    
+    6. n     = n.24
+       pkCA  = pk(x.41)
+       pkE   = pkE.27
+       pkRP  = pk(x.43)
+       pkReg = pkReg.29
+       rp    = rp.30
+       rpX   = rpX.31
+       sAcc  = sign(<rp.30, pk(x.43)>, x.41)
+       sReg  = sReg.33
+       sReq  = sign(<rp.30, 'family_name', n.24, pkE.27>, x.43)
+       z     = true
+       z.1   = true
+       z.2   = verify(sReg.33, <rpX.31, 'family_name'>, pkReg.29)
+    
+    7. n     = n.24
+       pkCA  = pk(x.41)
+       pkE   = pkE.27
+       pkRP  = pk(x.43)
+       pkReg = pk(x.44)
+       rp    = rp.30
+       rpX   = rpX.31
+       sAcc  = sign(<rp.30, pk(x.43)>, x.41)
+       sReg  = sign(<rpX.31, 'family_name'>, x.44)
+       sReq  = sign(<rp.30, 'family_name', n.24, pkE.27>, x.43)
+       z     = true
+       z.1   = true
+       z.2   = true
+    
+    8. n     = n.25
+       pkCA  = pkCA.27
+       pkE   = pkE.28
+       pkRP  = pk(x.44)
+       pkReg = pk(x.45)
+       rp    = rp.31
+       rpX   = rpX.32
+       sAcc  = sAcc.33
+       sReg  = sign(<rpX.32, 'family_name'>, x.45)
+       sReq  = sign(<rp.31, 'family_name', n.25, pkE.28>, x.44)
+       z     = verify(sAcc.33, <rp.31, pk(x.44)>, pkCA.27)
+       z.1   = true
+       z.2   = true
+  */
+
+lemma executable:
+  exists-trace
+  "∃ rp #i #j.
+    (Disclosed( rp, 'age_over_18' ) @ #i) ∧ (Colluding( rp ) @ #j)"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ rp #i #j.
+  (Disclosed( rp, 'age_over_18' ) @ #i) ∧ (Colluding( rp ) @ #j)"
+*/
+simplify
+solve( !CASK( skCA ) ▶₀ #j )
+  case AccessCA_Setup
+  solve( !RegSK( skReg ) ▶₁ #j )
+    case Registrar_Setup
+    solve( Disclosed( $rp, 'age_over_18' ) @ #i )
+      case Wallet_Respond_Age
+      solve( !HolderName( name ) ▶₀ #i )
+        case Holder_Init
+        solve( !Trust( pk(x), pk(x.1) ) ▶₁ #i )
+          case Trust_Anchors
+          solve( !KU( sign(<$rp, pk(x)>, ~skCA) ) @ #vk.16 )
+            case Register_Colluding_RP
+            solve( !KU( sign(<$rp, 'age_over_18', n, pkE>, ~skRP) ) @ #vk.14 )
+              case c_sign
+              solve( !KU( sign(<rpX, 'age_over_18'>, ~skReg) ) @ #vk.18 )
+                case Register_Colluding_RP
+                solve( !KU( ~skRP ) @ #vk.19 )
+                  case Register_Colluding_RP
+                  solve( !KU( pk(~skRP) ) @ #vk.18 )
+                    case Register_Colluding_RP
+                    SOLVED // trace found
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma bank_executable:
+  exists-trace "∃ #i. Disclosed( 'bank', 'family_name' ) @ #i"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ #i. (Disclosed( 'bank', 'family_name' ) @ #i)"
+*/
+simplify
+solve( Disclosed( 'bank', 'family_name' ) @ #i )
+  case Wallet_Respond_Name
+  solve( !HolderName( name ) ▶₀ #i )
+    case Holder_Init
+    solve( !Trust( pk(x), pk(x.1) ) ▶₁ #i )
+      case Trust_Anchors
+      solve( !KU( sign(<'bank', pk(x)>, ~skCA) ) @ #vk.16 )
+        case Register_Bank
+        solve( !KU( sign(<'bank', 'family_name', n, pkE>, ~skB) ) @ #vk.14 )
+          case Bank_Request
+          solve( !KU( sign(<rpX, 'family_name'>, ~skReg) ) @ #vk.18 )
+            case Register_Bank
+            solve( !KU( ~n ) @ #vk.15 )
+              case Bank_Request
+              solve( !KU( pk(~skB) ) @ #vk.17 )
+                case Register_Bank
+                solve( !KU( pk(~ekB) ) @ #vk.17 )
+                  case Bank_Request
+                  SOLVED // trace found
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma minimal_disclosure:
+  all-traces
+  "∀ rp c #i. (Disclosed( rp, c ) @ #i) ⇒ (∃ #j. Entitled( rp, c ) @ #j)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ rp c #i.
+  (Disclosed( rp, c ) @ #i) ∧ ∀ #j. (Entitled( rp, c ) @ #j) ⇒ ⊥"
+*/
+simplify
+solve( Disclosed( rp, c ) @ #i )
+  case Wallet_Respond_Name
+  solve( !HolderName( name ) ▶₀ #i )
+    case Holder_Init
+    solve( !Trust( pk(x), pk(x.1) ) ▶₁ #i )
+      case Trust_Anchors
+      solve( !KU( sign(<rp, pk(x)>, ~skCA) ) @ #vk.16 )
+        case Register_Colluding_RP
+        solve( !KU( sign(<$rp, 'family_name', n, pkE>, ~skRP) ) @ #vk.14 )
+          case c_sign
+          solve( !KU( sign(<rpX, 'family_name'>, ~skReg) ) @ #vk.18 )
+            case Register_Bank
+            solve( !KU( ~skRP ) @ #vk.19 )
+              case Register_Colluding_RP
+              solve( !KU( pk(~skRP) ) @ #vk.18 )
+                case Register_Colluding_RP
+                SOLVED // trace found
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma name_secrecy:
+  all-traces "∀ n #i. (NameIssued( n ) @ #i) ⇒ (¬(∃ #j. K( n ) @ #j))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ n #i. (NameIssued( n ) @ #i) ∧ ∃ #j. (K( n ) @ #j)"
+*/
+simplify
+solve( !KU( ~name ) @ #vk )
+  case Wallet_Respond_Name
+  solve( !KU( sign(<rp, pk(x.1)>, ~skCA) ) @ #vk.17 )
+    case Register_Colluding_RP
+    solve( !KU( sign(<$rp, 'family_name', n, pk(x)>, ~skRP) ) @ #vk.15 )
+      case c_sign
+      solve( !KU( sign(<rpX, 'family_name'>, ~skReg) ) @ #vk.19 )
+        case Register_Bank
+        solve( !KU( pk(x) ) @ #vk.17 )
+          case Register_Colluding_RP
+          solve( !KU( ~skRP.1 ) @ #vk.21 )
+            case Register_Colluding_RP
+            solve( !KU( ~skRP ) @ #vk.21 )
+              case Register_Colluding_RP
+              solve( !KU( pk(~skRP.1) ) @ #vk.20 )
+                case Register_Colluding_RP
+                SOLVED // trace found
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.10.0
+Maude version 3.5
+Git revision: cb62c305f8c8b8c1e664152aa33c95b7b8d5ef32, branch: master
+Compiled at: 2024-10-30 11:11:02.432289291 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: models/D1_unbound.spthy
+
+  processing time: 1.17s
+  
+  executable (exists-trace): verified (12 steps)
+  bank_executable (exists-trace): verified (11 steps)
+  minimal_disclosure (all-traces): falsified - found trace (10 steps)
+  name_secrecy (all-traces): falsified - found trace (10 steps)
+
+==============================================================================

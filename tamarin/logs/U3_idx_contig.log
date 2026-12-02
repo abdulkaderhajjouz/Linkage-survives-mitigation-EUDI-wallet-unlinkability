@@ -1,0 +1,209 @@
+maude tool: 'maude'
+ checking version: 3.5. OK.
+ checking installation: OK.
+[Theory EUDI_U3_idx_contig] Theory loaded
+[Theory EUDI_U3_idx_contig] Theory translated
+[Theory EUDI_U3_idx_contig] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+[Saturating Sources] Done
+[Saturating Sources] Done
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory EUDI_U3_idx_contig begin
+
+// Function signature and definition of the equational theory E
+
+functions: fst/1, h/1, pair/2, pk/1, sign/2, snd/1, true/0, verify/3
+equations:
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2,
+    verify(sign(x.1, x.2), x.1, pk(x.2)) = true
+
+
+
+
+
+
+
+rule (modulo E) Issuer_Setup:
+   [ Fr( ~skI ) ]
+  --[ IssuerSetup( ) ]->
+   [ !IssuerSK( ~skI ), Out( pk(~skI) ) ]
+
+rule (modulo E) Holder_Init:
+   [ Fr( ~hs ) ] --[ HolderInit( ) ]-> [ !Holder( ~hs ) ]
+
+rule (modulo E) Issue_Batch:
+   [ !Holder( hs ), Fr( ~bs ), Fr( ~r1 ), Fr( ~r2 ) ]
+  --[ BatchIssued( ) ]->
+   [ Copy( hs, ~bs, ~r1 ), Copy( hs, ~bs, ~r2 ) ]
+
+rule (modulo E) Present_Age:
+   [
+   Copy( hsL, bsL, r ), Fr( ~hsR ), Fr( ~bsR ), !IssuerSK( skI ),
+   In( <client_id, nonce> )
+   ]
+  --[ Presented( client_id ) ]->
+   [
+   Out( <
+         <
+          <'pid', 
+           <h(<h(<r, 'salt_a'>), 'age_over_18', 'true'>), 
+            h(<h(<r, 'salt_b'>), 'family_name', h(<diff(hsL, ~hsR), 'name'>)>), 
+            h(h(<r, 'decoy'>))>, 
+           pk(h(<r, 'key'>)), 'epoch', 'list_uri', h(<diff(bsL, ~bsR), 'base'>), 
+           h(<r, 'idx'>)>, 
+          sign(<'pid', 
+                <h(<h(<r, 'salt_a'>), 'age_over_18', 'true'>), 
+                 h(<h(<r, 'salt_b'>), 'family_name', h(<diff(hsL, ~hsR), 'name'>)>), 
+                 h(h(<r, 'decoy'>))>, 
+                pk(h(<r, 'key'>)), 'epoch', 'list_uri', h(<diff(bsL, ~bsR), 'base'>), 
+                h(<r, 'idx'>)>,
+               skI)
+         >, 
+         <h(<r, 'salt_a'>), 'age_over_18', 'true'>, 
+         sign(<nonce, client_id, 
+               h(<
+                  <
+                   <'pid', 
+                    <h(<h(<r, 'salt_a'>), 'age_over_18', 'true'>), 
+                     h(<h(<r, 'salt_b'>), 'family_name', h(<diff(hsL, ~hsR), 'name'>)>), 
+                     h(h(<r, 'decoy'>))>, 
+                    pk(h(<r, 'key'>)), 'epoch', 'list_uri', h(<diff(bsL, ~bsR), 'base'>), 
+                    h(<r, 'idx'>)>, 
+                   sign(<'pid', 
+                         <h(<h(<r, 'salt_a'>), 'age_over_18', 'true'>), 
+                          h(<h(<r, 'salt_b'>), 'family_name', h(<diff(hsL, ~hsR), 'name'>)>), 
+                          h(h(<r, 'decoy'>))>, 
+                         pk(h(<r, 'key'>)), 'epoch', 'list_uri', h(<diff(bsL, ~bsR), 'base'>), 
+                         h(<r, 'idx'>)>,
+                        skI)
+                  >, 
+                  h(<r, 'salt_a'>), 'age_over_18', 'true'>)
+              >,
+              h(<r, 'key'>))
+        >
+   ),
+   StatusPending( <'list_uri', h(<diff(bsL, ~bsR), 'base'>), h(<r, 'idx'>)>,
+                  h(<r, 'ep'>)
+   )
+   ]
+
+rule (modulo E) Publish_Status_Update:
+   [ StatusPending( ref, e ) ]
+  --[ Flipped( ref ) ]->
+   [ Out( <'status_update', ref, e> ) ]
+
+lemma executable [right]:
+  exists-trace
+  "∃ a b #i #j.
+    ((Presented( a ) @ #i) ∧ (Presented( b ) @ #j)) ∧ (¬(#i = #j))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ a b #i #j. (Presented( a ) @ #i) ∧ (Presented( b ) @ #j) ∧ ¬(#i = #j)"
+*/
+simplify
+solve( (#i < #j)  ∥ (#j < #i) )
+  case case_1
+  solve( Copy( hsL, bsL, r ) ▶₀ #i )
+    case Issue_Batch_case_1
+    solve( !IssuerSK( skI ) ▶₃ #i )
+      case Issuer_Setup
+      solve( Copy( hsL, bsL, r ) ▶₀ #j )
+        case Issue_Batch_case_1
+        solve( !IssuerSK( skI.1 ) ▶₃ #j )
+          case Issuer_Setup
+          SOLVED // trace found
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma executable [left]:
+  exists-trace
+  "∃ a b #i #j.
+    ((Presented( a ) @ #i) ∧ (Presented( b ) @ #j)) ∧ (¬(#i = #j))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ a b #i #j. (Presented( a ) @ #i) ∧ (Presented( b ) @ #j) ∧ ¬(#i = #j)"
+*/
+simplify
+solve( (#i < #j)  ∥ (#j < #i) )
+  case case_1
+  solve( Copy( hsL, bsL, r ) ▶₀ #i )
+    case Issue_Batch_case_1
+    solve( !IssuerSK( skI ) ▶₃ #i )
+      case Issuer_Setup
+      solve( Copy( hsL, bsL, r ) ▶₀ #j )
+        case Issue_Batch_case_1
+        solve( !IssuerSK( skI.1 ) ▶₃ #j )
+          case Issuer_Setup
+          SOLVED // trace found
+        qed
+      qed
+    qed
+  qed
+qed
+
+diffLemma Observational_equivalence:
+rule-equivalence
+  case Rule_Equality
+  backward-search
+    case LHS
+    step( simplify )
+    step( solve( !KD( x ) ▶₁ #i ) )
+      case Publish_Status_Update
+      step( solve( (#vl, 0) ~~> (#i, 1) ) )
+        case d_0_snd
+        step( solve( (#vr.1, 0) ~~> (#i, 1) ) )
+          case d_0_fst
+          step( solve( StatusPending( ref, e ) ▶₀ #vr ) )
+            case Present_Age_case_1
+            step( solve( (#vr.2, 0) ~~> (#i, 1) ) )
+              case d_0_snd
+              step( solve( (#vr.7, 0) ~~> (#i, 1) ) )
+                case d_0_fst
+                step( solve( (#vr.8, 0) ~~> (#i, 1) ) )
+                  case h
+                  step( solve( !KU( h(<~bs, 'base'>) ) @ #vk.1 ) )
+                    case Present_Age_case_2
+                    by ATTACK // trace found
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.10.0
+Maude version 3.5
+Git revision: cb62c305f8c8b8c1e664152aa33c95b7b8d5ef32, branch: master
+Compiled at: 2024-10-30 11:11:02.432289291 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: models/U3_idx_contig.spthy
+
+  processing time: 54.51s
+  
+  RHS :  executable (exists-trace): verified (7 steps)
+  LHS :  executable (exists-trace): verified (7 steps)
+  DiffLemma:  Observational_equivalence : falsified - found trace (12 steps)
+
+==============================================================================
