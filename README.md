@@ -1,9 +1,9 @@
 # Linkage Survives Mitigation — EUDI Wallet Unlinkability Artifact
 
-**Author:** Abdulkader Hajjouz  
+**Authors:** Abdulkader Hajjouz, Manar Hajjouz, Elena Avksentieva (*ITMO University*)  
 **License:** MIT
 
-Reproducibility package for *"Linkage Survives Mitigation: A Formal and Quantitative Analysis of Unlinkability in the EU Digital Identity Wallet Presentation Stack"*.
+Reproducibility package for *"Linkage Survives Mitigation: A Formal and Quantitative Analysis of Unlinkability in the EU Digital Identity Wallet Presentation Stack"* (A. Hajjouz, M. Hajjouz, E. Avksentieva).
 
 ## Repository layout
 

@@ -5,6 +5,15 @@ type: software
 authors:
   - family-names: "Hajjouz"
     given-names: "Abdulkader"
+    email: "hajjouz@itmo.ru"
+    affiliation: "Faculty of Software Engineering and Computer Technology, ITMO University"
+  - family-names: "Hajjouz"
+    given-names: "Manar"
+    affiliation: "Faculty of Applied Informatics, ITMO University"
+  - family-names: "Avksentieva"
+    given-names: "Elena"
+    affiliation: "Faculty of Software Engineering and Computer Technology, ITMO University"
+repository-code: "https://github.com/abdulkaderhajjouz/Linkage-survives-mitigation-EUDI-wallet-unlinkability"
 license: MIT
 date-released: "2026-12-03"
 keywords:
