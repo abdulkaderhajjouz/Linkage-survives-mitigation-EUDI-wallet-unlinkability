@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or formal models, please cite the associated paper."
+title: "Linkage Survives Mitigation: A Formal and Quantitative Analysis of Unlinkability in the EU Digital Identity Wallet Presentation Stack"
+type: software
+authors:
+  - family-names: "Hajjouz"
+    given-names: "Abdulkader"
+license: MIT
+date-released: "2026-12-03"
+keywords:
+  - "EUDI Wallet"
+  - "eIDAS 2.0"
+  - "Unlinkability"
+  - "Tamarin prover"
+  - "SD-JWT VC"
+  - "ISO/IEC 18013-5 mdoc"
+  - "Token Status List"
